@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DocBook</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><style>
+body{font-family:system-ui,Arial;margin:0;background:#f4fbfb;color:#123}header{background:#0f766e;color:#fff;padding:20px}main{max-width:900px;margin:auto;padding:16px}.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #0001}button{background:#0f766e;color:#fff;border:0;padding:12px 18px;border-radius:12px;font-size:16px}input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}.badge{background:#ccfbf1;padding:4px 8px;border-radius:99px;font-size:13px}.price{font-weight:700;color:#0f766e}
+</style></head><body><header><h1>DocBook</h1><p>Book doctors, dentists, specials & Vitality checks.</p></header><main>
+<section class="card"><h2>Find a practice</h2><input id="q" placeholder="Search GP, dentist, area..." oninput="render()"><div id="list"></div></section>
+<section class="card"><h2>Book appointment</h2><label>Practice</label><select id="practice"></select><label>Your name</label><input id="name" placeholder="Full name"><label>Phone</label><input id="phone" placeholder="082 000 0000"><label>Date</label><input id="date" type="date"><label>Time</label><input id="time" type="time"><button onclick="book()">Confirm booking</button><p id="msg"></p></section>
+<section class="card"><h2>My bookings</h2><div id="bookings"></div></section>
+<section class="card"><h2>Practice earnings</h2><p id="earn"></p><p>Demo data only. Connect a secure backend and proper patient/doctor logins before using real patient data.</p></section>
+<p>Emergency? Call 112. DocBook is for appointments only, not medical advice.</p></main>
+<script>
+const practices=[{name:"Example GP Practice",type:"GP",area:"Centurion",price:550,special:"Vitality Health Check"},{name:"Example Dental Studio",type:"Dentist",area:"Centurion",price:650,special:"Check & clean special"},{name:"Example Physio",type:"Physiotherapist",area:"Centurion",price:600,special:"Assessment special"}];
+let bookings=JSON.parse(localStorage.getItem("docbookBookings")||"[]");
+function render(){const q=document.getElementById("q").value.toLowerCase();document.getElementById("list").innerHTML=practices.filter(p=>(p.name+p.type+p.area).toLowerCase().includes(q)).map(p=>`<div class="card"><b>${p.name}</b> <span class="badge">${p.special}</span><br>${p.type} · ${p.area}<br><span class="price">R${p.price}</span></div>`).join("");
+document.getElementById("practice").innerHTML=practices.map((p,i)=>`<option value="${i}">${p.name} - R${p.price}</option>`).join("");
+document.getElementById("bookings").innerHTML=bookings.length?bookings.map(b=>`<p><b>${b.ref}</b> ${b.practice} · ${b.date} ${b.time} · R${b.price}</p>`).join(""):"No bookings yet.";
+const total=bookings.reduce((s,b)=>s+b.price,0);document.getElementById("earn").textContent=`Expected total from bookings: R${total} (${bookings.length} bookings)`;}
+function book(){const p=practices[document.getElementById("practice").value];const name=document.getElementById("name").value.trim(),phone=document.getElementById("phone").value.trim(),date=document.getElementById("date").value,time=document.getElementById("time").value;
+if(!name||!phone||!date||!time){document.getElementById("msg").textContent="Please fill in name, phone, date and time.";return;}
+if(bookings.some(b=>b.practice===p.name&&b.date===date&&b.time===time)){document.getElementById("msg").textContent="That time is already booked. Pick another time.";return;}
+const ref="DB-"+Math.random().toString(36).slice(2,8).toUpperCase();bookings.push({ref,practice:p.name,name,phone,date,time,price:p.price});localStorage.setItem("docbookBookings",JSON.stringify(bookings));document.getElementById("msg").textContent="Booked! Reference "+ref;render();}
+render();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>
